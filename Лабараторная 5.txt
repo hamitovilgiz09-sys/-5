@@ -1,0 +1,230 @@
+Лабораторная работа №5
+Тема: Работа со строками и функциями в C++
+Выполнил: Хамитов, Хасанов , Казарян
+Группа: 851-84
+
+Цель работы
+Изучить приёмы обработки строковых данных в C++, освоить работу с функциями, потоками строк (stringstream) и посимвольным анализом текста.
+
+Задание 6
+Вариант 2. Поиск самого длинного слова в тексте
+Формулировка: Дан текст. Найти самое длинное слово, очистив его от знаков препинания.
+
+Код программы:
+
+cpp
+#include <iostream>
+#include <string>
+#include <sstream>
+#include <cctype>
+#include <algorithm>
+
+using namespace std;
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    string text = "Привет, мир! Это тестовое предложение... А это — супердлинноеслово!";
+    stringstream ss(text);
+    string word;
+    string longest_word = "";
+
+    while (ss >> word) {
+        // Удаляем знаки препинания с концов слова
+        while (!word.empty() && ispunct((unsigned char)word.front())) {
+            word.erase(word.begin());
+        }
+        while (!word.empty() && ispunct((unsigned char)word.back())) {
+            word.pop_back();
+        }
+
+        // Проверяем длину
+        if (word.length() > longest_word.length()) {
+            longest_word = word;
+        }
+    }
+
+    cout << "Исходный текст: " << text << endl;
+    if (!longest_word.empty()) {
+        cout << "Самое длинное слово: '" << longest_word
+            << "' (длина: " << longest_word.length() << ")" << endl;
+    }
+    else {
+        cout << "В тексте нет слов." << endl;
+    }
+
+    return 0;
+}
+Пример работы программы:
+
+text
+Исходный текст: Привет, мир! Это тестовое предложение... А это — супердлинноеслово!
+Самое длинное слово: 'супердлинноеслово' (длина: 17)
+
+
+Вариант 8. Удаление HTML-тегов из строки
+Формулировка: Дана строка, содержащая HTML-разметку. Удалить все теги, оставив только текст.
+
+Код программы:
+
+cpp
+#include <iostream>
+#include <string>
+
+using namespace std;
+
+string removeHtmlTags(const string& html) {
+    string result;
+    bool inside_tag = false;
+
+    for (char c : html) {
+        if (c == '<') {
+            inside_tag = true; // Начался тег, перестаем записывать
+        }
+        else if (c == '>') {
+            inside_tag = false; // Тег закончился, продолжаем запись
+        }
+        else if (!inside_tag) {
+            result += c; // Записываем только текст вне тегов
+        }
+    }
+
+    return result;
+}
+
+int main() {
+    setlocale(LC_ALL, "Russian");
+
+    string html_text =
+        "<html>\n"
+        "  <head><title>Моя страница</title></head>\n"
+        "  <body>\n"
+        "    <h1>Привет, мир!</h1>\n"
+        "    <p>Это <b>жирный</b> текст, а это <i>курсив</i>.</p>\n"
+        "    <a href=\"https://example.com\">Ссылка</a>\n"
+        "  </body>\n"
+        "</html>";
+
+    string clean = removeHtmlTags(html_text);
+    cout << "Очищенный текст:\n" << clean << endl;
+
+    return 0;
+}
+Пример работы программы:
+
+text
+Очищенный текст:
+
+  Моя страница
+
+    Привет, мир!
+    Это жирный текст, а это курсив.
+    Ссылка
+Задание 2
+Вариант 2. Срез и разворот вектора
+#include <iostream>
+#include <vector>
+#include <algorithm>
+
+std::vector<int> slice(const std::vector<int>& v, size_t l, size_t r) {
+    if (l > r || r > v.size()) return {};
+    return std::vector<int>(v.begin() + l, v.begin() + r);
+}
+
+std::vector<int> reversed(const std::vector<int>& v) {
+    std::vector<int> out(v.rbegin(), v.rend());
+    return out;
+}
+
+int main() {
+    std::vector<int> v = {0,1,2,3,4,5,6,7,8,9};
+    auto s = slice(v, 2, 5); // {2,3,4}
+    auto r = reversed(v);    // {9..0}
+    for (int x : s) std::cout << x << " ";
+    std::cout << "\n";
+    for (int x : r) std::cout << x << " ";
+    std::cout << "\n";
+    return 0;
+}
+Пример работы программы:
+2 3 4
+9 8 7 6 5 4 3 2 1 0
+Задание 8
+Вариант 8. Фильтрация и форматирование чисел
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+#include <sstream>
+
+int main() {
+    std::vector<int> nums = {1,2,3,4,5,6,7,8};
+    std::vector<std::string> out;
+
+    for (int x : nums)
+        if (x % 2 == 0 && x > 2) {
+            std::ostringstream oss;
+            oss << x << " -> " << x * x;
+            out.push_back(oss.str());
+        }
+
+    for (const auto& s : out) std::cout << s << "\n";
+    return 0;
+}
+4 -> 16
+6 -> 36
+8 -> 64
+1. Коллекция — структура для хранения нескольких значений.
+
+Python: список, кортеж, dict, set.
+
+C ++: int arr[N], std::массив, std::вектор, std:: кортеж, std:: карта, std::set.
+
+2. list vs tuple в Python:
+
+list — изменяемый ([1,2,3]), методы append/remove/sort, для динамических данных.
+
+tuple — неизменяемый ((1,2,3)), только count/index, быстрее, можно как ключ словаря, для защиты от изменений и возврата нескольких значений.
+
+3. Срез — подпоследовательность [начало:конец:шаг], конец не включается.
+
+numbers[2:5] → элементы с индекса 2 по 4: [2, 3, 4].
+
+numbers[::-1] → реверс всего списка (шаг −1).
+
+Срез создаёт новый список.
+
+4. Динамический массив в C++ — std::vector<T>.
+Преимущества: размер меняется в runtime (push_back, 
+insert
+, 
+erase
+), автоуправление памятью, .size(), .at(), копирование, итераторы, range-based for.
+
+5. int arr[5] vs std::массив<int, 5>:
+
+arr: нет .size() (только sizeof), нет проверки границ, нельзя копировать присваиванием, при передаче в функцию теряется размер.
+
+std::array: .size(), .at() (исключение при выходе за границы), копируется, передаётся с сохранением размера, есть .front()/.back()/.fill().
+
+6. Сортировка:
+
+Python: numbers.sort() (на месте), sorted(numbers) (копия), reverse=True, key=....
+
+C++: std::sort(v.begin(), v.end()), по убыванию — std::greater<int>(), свой критерий — лямбда-компаратор.
+
+7. Пересечение двух списков:
+
+Python: set(a) и set(b).
+
+C++: std::set<int> sa(a.begin(), a.end()), sb(...); std::set_intersection(sa.begin(), sa.end(), sb.begin(), sb.end(), std::inserter(common, common.begin()));
+
+8. Многомерная коллекция — коллекция коллекций (матрица = строки × столбцы).
+
+Python: matrix = [[1,2,3],[4,5,6]], доступ matrix[i][j].
+
+C++: std::vector<std::vector<int>> matrix = {{1,2,3},{4,5,6}}; или std::array<std::array<int,3>,2>, доступ matrix[i][j]
+
+Вывод
+В ходе выполнения работы были изучены основные приёмы обработки строк в C++: разбиение текста на слова с помощью stringstream, очистка слов от знаков препинания, посимвольный анализ строки с использованием флага состояния. Освоено применение функций для инкапсуляции логики обработки строк. Полученные навыки могут быть использованы при решении задач парсинга текста и разметки.
+
